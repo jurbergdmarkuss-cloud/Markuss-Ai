@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Markuss AI</title>
+
+<style>
+  :root{
+    --bg:#f7f7f8;
+    --panel:#ffffff;
+    --panel2:#fbfbfc;
+    --text:#111;
+    --muted:#6b7280;
+    --border:#e5e7eb;
+    --accent:#10a37f;
+    --user:#dbeafe;
+    --ai:#ffffff;
+    --shadow: 0 10px 30px rgba(0,0,0,0.08);
+  }
+  body.dark{
+    --bg:#0f0f10;
+    --panel:#121214;
+    --panel2:#17171a;
+    --text:#f5f5f5;
+    --muted:#a1a1aa;
+    --border:#2a2a2f;
+    --accent:#10a37f;
+    --user:#1e3a8a;
+    --ai:#1a1a1d;
+    --shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+
+  /* LOGIN */
+  .loginWrap{
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+  }
+  .loginCard{
+    width:100%;
+    max-width:420px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+    box-shadow: var(--shadow);
+  }
+  .loginTitle{
+    font-size:20px;
+    font-weight:700;
+    margin:0 0 6px;
+  }
+  .loginSub{
+    margin:0 0 16px;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.4;
+  }
+  .row{display:flex; gap:10px}
+  .field{
+    width:100%;
+    padding:12px 12px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    outline:none;
+    font-size:14px;
+  }
+  .btn{
+    border:none;
+    border-radius:12px;
+    padding:12px 14px;
+    background:var(--accent);
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .btnGhost{
+    background:transparent;
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  .tiny{
+    margin-top:10px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.4;
+  }
+
+  /* APP LAYOUT */
+  .app{
+    height:100%;
+    display:flex;
+    overflow:hidden;
+  }
+  .sidebar{
+    width:290px;
+    min-width:290px;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+  }
+  .sideTop{
+    padding:14px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+  }
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    font-size:13px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .sideHeader{
+    padding:10px 14px 8px;
+    color:var(--muted);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+  }
+  .chatList{
+    padding:6px;
+    overflow:auto;
+    flex:1;
+  }
+  .chatItem{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 10px;
+    border-radius:12px;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  .chatItem:hover{
+    background:var(--panel2);
+    border-color:var(--border);
+  }
+  .chatItem.active{
+    background:var(--panel2);
+    border-color:var(--border);
+  }
+  .chatTitle{
+    font-size:13px;
+    line-height:1.2;
+    color:var(--text);
+    max-width:185px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .chatMeta{
+    font-size:11px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .iconBtn{
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:var(--text);
+    border-radius:10px;
+    padding:8px 10px;
+    cursor:pointer;
+    font-size:13px;
+  }
+
+  .sideBottom{
+    padding:12px 14px;
+    border-top:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .who{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .who strong{color:var(--text)}
+
+  .main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+  }
+  .topbar{
+    height:56px;
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 14px;
+    gap:10px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:800;
+  }
+  .modelSelect{
+    padding:8px 10px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    font-size:13px;
+    outline:none;
+    cursor:pointer;
+  }
+  .content{
+    flex:1;
+    overflow:auto;
+    padding:20px 0;
+  }
+  .chatWrap{
+    max-width:780px;
+    margin:0 auto;
+    padding:0 18px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .msg{
+    max-width:85%;
+    padding:12px 14px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:var(--ai);
+    white-space:pre-wrap;
+    line-height:1.5;
+    font-size:15px;
+  }
+  .msg.user{
+    align-self:flex-end;
+    background:var(--user);
+    border:none;
+  }
+  .msg.ai{
+    align-self:flex-start;
+  }
+  .msg.typing{
+    opacity:0.75;
+    font-style:italic;
+  }
+
+  .composer{
+    background:var(--panel);
+    border-top:1px solid var(--border);
+    padding:12px 14px;
+  }
+  .composerInner{
+    max-width:780px;
+    margin:0 auto;
+    display:flex;
+    gap:10px;
+    align-items:flex-end;
+    padding:0 4px;
+  }
+  textarea{
+    flex:1;
+    resize:none;
+    min-height:44px;
+    max-height:160px;
+    padding:12px 12px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    outline:none;
+    font-size:15px;
+    line-height:1.4;
+  }
+  .sendBtn{
+    height:44px;
+    padding:0 16px;
+    border:none;
+    border-radius:14px;
+    background:var(--accent);
+    color:white;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .sendBtn:disabled{opacity:0.6; cursor:not-allowed}
+
+  /* MODAL */
+  .modalOverlay{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+  }
+  .modalOverlay.show{display:flex}
+  .modal{
+    width:100%;
+    max-width:520px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .modalHead{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 16px;
+    border-bottom:1px solid var(--border);
+    font-weight:800;
+  }
+  .modalBody{
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .label{font-size:12px; color:var(--muted); margin-bottom:6px}
+  .closeX{
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    border-radius:10px;
+    padding:8px 10px;
+    cursor:pointer;
+  }
+
+  /* Mobile */
+  @media (max-width: 860px){
+    .sidebar{display:none}
+    .topbar{justify-content:space-between}
+  }
+</style>
+</head>
+
+<body>
+<!-- LOGIN -->
+<div id="loginView" class="loginWrap" style="display:none;">
+  <div class="loginCard">
+    <h1 class="loginTitle">Welcome 👋</h1>
+    <p class="loginSub">This is your own AI chat app. Enter a name to “sign in”. (Local demo — no real passwords.)</p>
+    <div class="row">
+      <input class="field" id="loginName" placeholder="Your name (example: Markuss)" />
+      <button class="btn" id="loginBtn">Continue</button>
+    </div>
+    <div class="tiny">
+      Tip: You can change your name later in Settings. Dark mode is available too 🌙
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" class="app" style="display:none;">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sideTop">
+      <div class="pill" id="newChatBtn">➕ New chat</div>
+      <div class="pill" id="settingsBtn">⚙️ Settings</div>
+    </div>
+
+    <div class="sideHeader">Chats</div>
+    <div class="chatList" id="chatList"></div>
+
+    <div class="sideBottom">
+      <div class="who">
+        <span>Signed in as</span>
+        <strong id="whoName"></strong>
+      </div>
+      <div class="row">
+        <button class="iconBtn" id="logoutBtn" style="flex:1;">Log out</button>
+        <button class="iconBtn" id="themeBtn" style="flex:1;">🌙 Theme</button>
+      </div>
+      <div class="tiny">
+        Local demo login. For real accounts later, you’d need a real auth backend.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="brand">🤖 Markuss AI</div>
+
+      <!-- “Many options” area -->
+      <div style="display:flex; gap:10px; align-items:center;">
+        <select class="modelSelect" id="modelSelect" title="Model (UI option)">
+          <option value="gpt-4o-mini">gpt-4o-mini (recommended)</option>
+          <option value="fast">Fast mode (UI)</option>
+          <option value="smart">Smart mode (UI)</option>
+        </select>
+        <button class="iconBtn" id="clearBtn" title="Clear current chat">🧹 Clear</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="chatWrap" id="chat"></div>
+    </div>
+
+    <div class="composer">
+      <div class="composerInner">
+        <textarea id="input" placeholder="Send a message… (Enter = send, Shift+Enter = new line)"></textarea>
+        <button class="sendBtn" id="sendBtn">Send</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modalOverlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modalHead">
+      <div>Settings</div>
+      <button class="closeX" id="closeModal">✕</button>
+    </div>
+    <div class="modalBody">
+      <div>
+        <div class="label">Display name</div>
+        <input class="field" id="settingsName" placeholder="Your name" />
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="label">Theme</div>
+          <button class="btn btnGhost" id="toggleThemeBtn">Toggle Dark/Light</button>
+        </div>
+        <div>
+          <div class="label">Chat behavior</div>
+          <button class="btn btnGhost" id="typingToggleBtn">Toggle typing indicator</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="label">Danger zone</div>
+        <button class="btn btnGhost" id="wipeAllBtn" style="border-color:#ef4444;color:#ef4444;">Delete all chats</button>
+      </div>
+
+      <div class="tiny">
+        Model selector here is mostly a UI option. Your server uses the model you configured. If you want the model picker to really change the backend model, tell me and I’ll add it safely.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== Storage helpers ========== */
+const LS = {
+  get(key, fallback){ try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+};
+
+/* ========== State ========== */
+let user = localStorage.getItem("user_name") || "";
+let chats = LS.get("chats_v1", []); // [{id,title,updatedAt,messages:[{role,text}]}]
+let currentChatId = localStorage.getItem("current_chat_id") || "";
+let showTyping = (localStorage.getItem("show_typing") ?? "1") === "1";
+
+/* ========== Elements ========== */
+const loginView = document.getElementById("loginView");
+const appView = document.getElementById("appView");
+const loginName = document.getElementById("loginName");
+const loginBtn = document.getElementById("loginBtn");
+
+const whoName = document.getElementById("whoName");
+const chatListEl = document.getElementById("chatList");
+const newChatBtn = document.getElementById("newChatBtn");
+const settingsBtn = document.getElementById("settingsBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+const themeBtn = document.getElementById("themeBtn");
+
+const chatEl = document.getElementById("chat");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
+const modelSelect = document.getElementById("modelSelect");
+const clearBtn = document.getElementById("clearBtn");
+
+const modalOverlay = document.getElementById("modalOverlay");
+const closeModal = document.getElementById("closeModal");
+const settingsName = document.getElementById("settingsName");
+const toggleThemeBtn = document.getElementById("toggleThemeBtn");
+const typingToggleBtn = document.getElementById("typingToggleBtn");
+const wipeAllBtn = document.getElementById("wipeAllBtn");
+
+/* ========== Theme load ========== */
+if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
+
+/* ========== Init ========== */
+function init(){
+  if(!user){
+    loginView.style.display = "flex";
+    appView.style.display = "none";
+    return;
+  }
+  loginView.style.display = "none";
+  appView.style.display = "flex";
+
+  whoName.textContent = user;
+
+  if(!chats.length){
+    createNewChat(true);
+  }
+  if(!currentChatId || !chats.find(c=>c.id===currentChatId)){
+    currentChatId = chats[0].id;
+    localStorage.setItem("current_chat_id", currentChatId);
+  }
+
+  renderChatList();
+  renderCurrentChat();
+}
+init();
+
+/* ========== Login / Logout ========== */
+loginBtn.onclick = () => {
+  const name = loginName.value.trim();
+  if(!name) return;
+  user = name;
+  localStorage.setItem("user_name", user);
+  init();
+};
+loginName.addEventListener("keydown",(e)=>{ if(e.key==="Enter") loginBtn.click(); });
+
+logoutBtn.onclick = () => {
+  localStorage.removeItem("user_name");
+  localStorage.removeItem("current_chat_id");
+  user = "";
+  currentChatId = "";
+  init();
+};
+
+/* ========== Chat CRUD ========== */
+function uuid(){
+  return Math.random().toString(16).slice(2) + Date.now().toString(16);
+}
+
+function saveChats(){
+  LS.set("chats_v1", chats);
+}
+
+function createNewChat(autoSelect=false){
+  const id = uuid();
+  const chat = {
+    id,
+    title: "New chat",
+    updatedAt: Date.now(),
+    messages: [
+      { role:"ai", text:`Hi ${user}! How can I help you today?` }
+    ]
+  };
+  chats.unshift(chat);
+  saveChats();
+  if(autoSelect){
+    currentChatId = id;
+    localStorage.setItem("current_chat_id", currentChatId);
+  }
+  renderChatList();
+  renderCurrentChat();
+}
+
+function setCurrentChat(id){
+  currentChatId = id;
+  localStorage.setItem("current_chat_id", currentChatId);
+  renderChatList();
+  renderCurrentChat();
+}
+
+function deleteChat(id){
+  chats = chats.filter(c=>c.id!==id);
+  saveChats();
+  if(!chats.length) createNewChat(true);
+  if(!chats.find(c=>c.id===currentChatId)){
+    currentChatId = chats[0].id;
+    localStorage.setItem("current_chat_id", currentChatId);
+  }
+  renderChatList();
+  renderCurrentChat();
+}
+
+function clearCurrentChat(){
+  const chat = chats.find(c=>c.id===currentChatId);
+  if(!chat) return;
+  chat.messages = [{ role:"ai", text:`Hi ${user}! How can I help you today?` }];
+  chat.title = "New chat";
+  chat.updatedAt = Date.now();
+  saveChats();
+  renderChatList();
+  renderCurrentChat();
+}
+
+function updateChatTitleFromFirstUserMessage(chat){
+  const firstUser = chat.messages.find(m=>m.role==="user");
+  if(!firstUser) return;
+  const t = firstUser.text.trim().slice(0, 28);
+  chat.title = t || "Chat";
+}
+
+function formatTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined,{month:"short", day:"numeric"});
+}
+
+/* ========== Render Sidebar ========== */
+function renderChatList(){
+  chatListEl.innerHTML = "";
+  chats.forEach(c=>{
+    const item = document.createElement("div");
+    item.className = "chatItem" + (c.id===currentChatId ? " active":"");
+    item.onclick = ()=>setCurrentChat(c.id);
+
+    const left = document.createElement("div");
+    const title = document.createElement("div");
+    title.className = "chatTitle";
+    title.textContent = c.title;
+    const meta = document.createElement("div");
+    meta.className = "chatMeta";
+    meta.textContent = formatTime(c.updatedAt);
+
+    left.appendChild(title);
+    left.appendChild(meta);
+
+    const del = document.createElement("button");
+    del.className = "iconBtn";
+    del.textContent = "🗑";
+    del.title = "Delete chat";
+    del.onclick = (e)=>{ e.stopPropagation(); deleteChat(c.id); };
+
+    item.appendChild(left);
+    item.appendChild(del);
+    chatListEl.appendChild(item);
+  });
+}
+
+/* ========== Render Chat ========== */
+function addBubble(text, who, typing=false){
+  const div = document.createElement("div");
+  div.className = "msg " + who + (typing ? " typing" : "");
+  div.textContent = text;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return div;
+}
+
+function renderCurrentChat(){
+  chatEl.innerHTML = "";
+  const chat = chats.find(c=>c.id===currentChatId);
+  if(!chat) return;
+  chat.messages.forEach(m=>{
+    addBubble(m.text, m.role === "user" ? "user" : "ai");
+  });
+}
+
+/* ========== Controls ========== */
+newChatBtn.onclick = ()=>createNewChat(true);
+
+clearBtn.onclick = ()=>clearCurrentChat();
+
+themeBtn.onclick = ()=>{
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark":"light");
+};
+
+settingsBtn.onclick = openSettings;
+closeModal.onclick = closeSettings;
+modalOverlay.onclick = (e)=>{ if(e.target===modalOverlay) closeSettings(); };
+
+function openSettings(){
+  settingsName.value = user;
+  modalOverlay.classList.add("show");
+}
+function closeSettings(){
+  modalOverlay.classList.remove("show");
+}
+
+toggleThemeBtn.onclick = ()=>themeBtn.click();
+
+typingToggleBtn.onclick = ()=>{
+  showTyping = !showTyping;
+  localStorage.setItem("show_typing", showTyping ? "1":"0");
+  typingToggleBtn.textContent = showTyping ? "Typing indicator: ON" : "Typing indicator: OFF";
+};
+
+wipeAllBtn.onclick = ()=>{
+  if(!confirm("Delete ALL chats on this browser?")) return;
+  chats = [];
+  saveChats();
+  createNewChat(true);
+  closeSettings();
+};
+
+/* ========== Composer behavior ========== */
+input.addEventListener("keydown",(e)=>{
+  if(e.key==="Enter" && !e.shiftKey){
+    e.preventDefault();
+    sendBtn.click();
+  }
+});
+
+/* Auto-grow textarea */
+input.addEventListener("input", ()=>{
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 160) + "px";
+});
+
+/* ========== Send message ========== */
+sendBtn.onclick = async ()=>{
+  const text = input.value.trim();
+  if(!text) return;
+
+  const chat = chats.find(c=>c.id===currentChatId);
+  if(!chat) return;
+
+  // add user message to UI + storage
+  chat.messages.push({role:"user", text});
+  input.value = "";
+  input.style.height = "44px";
+  renderCurrentChat();
+
+  // update title after first message
+  updateChatTitleFromFirstUserMessage(chat);
+  chat.updatedAt = Date.now();
+  saveChats();
+  renderChatList();
+
+  sendBtn.disabled = true;
+
+  // typing bubble
+  let typingBubble = null;
+  if(showTyping){
+    typingBubble = addBubble("AI is typing…", "ai", true);
+  }
+
+  try{
+    // Model picker is mostly UI for now — you can still send it as info if you want.
+    const chosen = modelSelect.value;
+
+    const r = await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        message: text,
+        ui_model: chosen,
+        user_name: user,
+        chat_id: currentChatId
+      })
+    });
+
+    const data = await r.json();
+    if(typingBubble) typingBubble.remove();
+
+    const reply = (data && data.reply) ? data.reply : "No reply";
+    chat.messages.push({role:"ai", text: reply});
+    chat.updatedAt = Date.now();
+    saveChats();
+    renderChatList();
+    renderCurrentChat();
+
+  }catch(err){
+    if(typingBubble) typingBubble.textContent = "Server error";
+    else addBubble("Server error", "ai");
+  }finally{
+    sendBtn.disabled = false;
+    input.focus();
+  }
+};
+
+/* update typing toggle label on open */
+typingToggleBtn.textContent = showTyping ? "Typing indicator: ON" : "Typing indicator: OFF";
+</script>
+</body>
+</html>
